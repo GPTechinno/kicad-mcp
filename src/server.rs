@@ -18,7 +18,7 @@ kiapi.common.commands.RunAction, ...); `describe` lists the messages of a packag
 of a message, with the comments of KiCad's .proto files. Field names are those of the .proto \
 files; enums by name; lengths and coordinates are integers in nanometres; KIIDs are \
 {\"value\": \"<uuid>\"}. A command acts on a document: `document` (\"pcb\" or \"schematic\") puts \
-the open one in the request's `header` or `document`. The board commands need KiCad's PCB editor \
+the open one in the request (its `header`, `document` or `board`). The board commands need KiCad's PCB editor \
 open; KiCad 10 has no schematic editing commands. Changes sent one by one each become an undo \
 step in KiCad; `commit` sends several as one step, dropped whole if one fails.";
 

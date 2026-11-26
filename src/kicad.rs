@@ -273,8 +273,8 @@ pub fn decode(kind: &str, bytes: &[u8]) -> Result<Json> {
         .with_context(|| format!("{kind} to JSON"))
 }
 
-/// Puts `document` in the request `name` made from `body`: in its `header` (an `ItemHeader`) or
-/// its `document` (a `DocumentSpecifier`), unless `body` sets it already. Returns the body and
+/// Puts `document` in the request `name` made from `body`: in its `ItemHeader` (`header`) or
+/// its `DocumentSpecifier` (`document`, `board`), unless `body` sets it already. Returns the body and
 /// whether the message takes a document.
 pub fn with_document(name: &str, body: Json, document: &Json) -> Result<(Json, bool)> {
     let descriptor = message(name)?;
@@ -288,16 +288,19 @@ pub fn with_document(name: &str, body: Json, document: &Json) -> Result<(Json, b
         let Kind::Message(kind) = field.kind() else {
             continue;
         };
-        match (field.name(), kind.full_name()) {
-            ("header", ITEM_HEADER) => {
-                let header = object.entry("header").or_insert_with(|| json!({}));
+        // by type: board commands name it `board`, editor commands `document` or `header`
+        match kind.full_name() {
+            ITEM_HEADER => {
+                let header = object.entry(field.name()).or_insert_with(|| json!({}));
                 if let Some(header) = header.as_object_mut() {
                     header.entry("document").or_insert_with(|| document.clone());
                 }
                 return Ok((body, true));
             }
-            ("document", DOCUMENT_SPECIFIER) => {
-                object.entry("document").or_insert_with(|| document.clone());
+            DOCUMENT_SPECIFIER => {
+                object
+                    .entry(field.name())
+                    .or_insert_with(|| document.clone());
                 return Ok((body, true));
             }
             _ => {}
